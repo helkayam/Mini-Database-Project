@@ -32,11 +32,11 @@ UPDATE recipe SET yield_units = 10 + (recipe_id * 7) % 31;
 INSERT INTO recipeitem (recipe_id, ingredient_id, quantity, unit)
 SELECT r.recipe_id, i.ingredient_id,
        ROUND((CASE i.unit
-           WHEN 'kg' THEN 0.1 + random() * 2.4
-           WHEN 'L'  THEN 0.1 + random() * 1.4
-           WHEN 'g'  THEN 5 + random() * 95
-           WHEN 'mL' THEN 10 + random() * 190
-           ELSE           1 + floor(random() * 6) END)::numeric, 3),
+           WHEN 'kg' THEN 0.05 + random() * 0.55
+           WHEN 'L'  THEN 0.05 + random() * 0.35
+           WHEN 'g'  THEN 2 + random() * 38
+           WHEN 'mL' THEN 5 + random() * 75
+           ELSE           1 + floor(random() * 3) END)::numeric, 3),
        i.unit
 FROM recipe r
 CROSS JOIN LATERAL (

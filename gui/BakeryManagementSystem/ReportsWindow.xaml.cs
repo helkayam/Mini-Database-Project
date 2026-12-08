@@ -227,8 +227,8 @@ namespace BakeryManagementSystem
                 case "assigned_output_this_year": e.Column.Header = "תפוקה (עובד)"; break;
 
                 case "ingredient_name": e.Column.Header = "חומר גלם"; break;
-                case "used_amount": e.Column.Header = "סך במלאי"; break;
-                case "total_quantity": e.Column.Header = "כמות בשימוש"; break;
+                case "used_amount": e.Column.Header = "כמות בשימוש"; break;
+                case "total_quantity": e.Column.Header = "סך במלאי"; break;
                 case "remaining_quantity": e.Column.Header = "נותר במלאי"; break;
                 case "inventory_status": e.Column.Header = "סטטוס"; break;
 
