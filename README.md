@@ -222,8 +222,6 @@ The kitchen data in `data/` was written for the project. Prices, ingredient cost
 
 ## Team
 
-A team project for the database course. The database design, SQL queries and the integration with the HR database were done together as a team.
-
-**My part:** I designed and built the WPF desktop client on my own. That includes the screens, the database access layer and the reports module.
+A team project for the database course.
 
 Full project report (Hebrew): [kitchen_management_report.pdf](kitchen_management_report.pdf) · [Google Docs](https://docs.google.com/document/d/14v9-CpLOJKzjAFWtsofPrSddgt-QLxyVV5y_RvnvgoM/edit?usp=sharing)
