@@ -33,6 +33,8 @@ Built as a database course project: a **PostgreSQL** database designed from scra
 | ![Products](docs/screenshots/04_products.png) | ![Recipes](docs/screenshots/05_recipes.png) |
 | **Report – shift profitability** | **Report – inventory status** |
 | ![Shift profitability](docs/screenshots/06_report_shift_profitability.png) | ![Inventory status](docs/screenshots/07_report_inventory_status.png) |
+| **Report – top employees** | **Report – expiring soon** |
+| ![Top employees](docs/screenshots/09_report_top_employees.png) | ![Expiring soon](docs/screenshots/08_report_expiring_soon.png) |
 
 ## Database design
 

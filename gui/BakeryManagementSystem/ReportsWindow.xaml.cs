@@ -78,7 +78,13 @@ namespace BakeryManagementSystem
         // --- Report 2: bonuses and top employees ---
         private void btnReport2_Click(object sender, RoutedEventArgs e)
         {
+            // "This year" = the latest year that has production data,
+            // so the report still shows results when the data is from an earlier year.
             string query = @"
+                WITH ref AS (
+                    SELECT COALESCE(EXTRACT(YEAR FROM MAX(bake_date)), EXTRACT(YEAR FROM CURRENT_DATE)) AS y
+                    FROM production
+                )
                 SELECT
                     e.employee_id,
                     e.first_name,
@@ -93,7 +99,7 @@ namespace BakeryManagementSystem
                         employee_id,
                         SUM(bonus) AS total_bonus_this_year
                     FROM salaries
-                    WHERE EXTRACT(YEAR FROM pay_date) = EXTRACT(YEAR FROM CURRENT_DATE)
+                    WHERE EXTRACT(YEAR FROM pay_date) = (SELECT y FROM ref)
                     GROUP BY employee_id
                 ) b
                     ON b.employee_id = e.employee_id
@@ -103,7 +109,7 @@ namespace BakeryManagementSystem
                         leader_employee_id AS employee_id,
                         SUM(quantity_output) AS led_output
                     FROM production
-                    WHERE EXTRACT(YEAR FROM bake_date) = EXTRACT(YEAR FROM CURRENT_DATE)
+                    WHERE EXTRACT(YEAR FROM bake_date) = (SELECT y FROM ref)
                     GROUP BY leader_employee_id
                 ) lead_prod
                     ON lead_prod.employee_id = e.employee_id
@@ -116,7 +122,7 @@ namespace BakeryManagementSystem
                     JOIN production pr
                         ON pr.shift_id = a.shift_id
                        AND pr.station_id = a.station_id
-                    WHERE EXTRACT(YEAR FROM pr.bake_date) = EXTRACT(YEAR FROM CURRENT_DATE)
+                    WHERE EXTRACT(YEAR FROM pr.bake_date) = (SELECT y FROM ref)
                     GROUP BY a.employee_id
                 ) asg_prod
                     ON asg_prod.employee_id = e.employee_id

@@ -80,12 +80,14 @@ SELECT a.employee_id, a.shift_id, s.shift_date,
 FROM assignment a
 JOIN shift s ON s.shift_id = a.shift_id;
 
--- ---------- salaries: monthly, current year (used by the bonus report) ----------
+-- ---------- salaries: monthly, for the latest year that has production data ----------
+-- (the "top employees" report compares bonuses with production output of that year)
 INSERT INTO salaries (employee_id, pay_date, base_salary, bonus, total_salary)
 SELECT employee_id, pay_date, base, bonus, base + bonus
 FROM (
     SELECT e.employee_id,
-           (date_trunc('year', CURRENT_DATE) + (n || ' month')::interval + interval '9 day')::date AS pay_date,
+           (make_date((SELECT EXTRACT(YEAR FROM MAX(bake_date))::int FROM production), 1, 10)
+               + (n || ' month')::interval)::date AS pay_date,
            j.base_salary * 160 AS base,
            ROUND((random() * 1500)::numeric, 2) AS bonus
     FROM employees e
