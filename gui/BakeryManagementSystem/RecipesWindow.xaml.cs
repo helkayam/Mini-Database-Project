@@ -17,7 +17,7 @@ namespace BakeryManagementSystem
             LoadIngredients();
         }
 
-        // טעינת מוצרים
+        // Load products
         private void LoadProducts()
         {
             try
@@ -33,10 +33,10 @@ namespace BakeryManagementSystem
                     cmbProducts.ItemsSource = dt.DefaultView;
                 }
             }
-            catch (Exception ex) { MessageBox.Show("שגיאה בטעינת מוצרים: " + ex.Message); }
+            catch (Exception ex) { MessageBox.Show("שגיאה בLoad products: " + ex.Message); }
         }
 
-        // טעינת חומרי גלם
+        // Load ingredients
         private void LoadIngredients()
         {
             try
@@ -52,10 +52,10 @@ namespace BakeryManagementSystem
                     cmbIngredients.ItemsSource = dt.DefaultView;
                 }
             }
-            catch (Exception ex) { MessageBox.Show("שגיאה בטעינת חומרי גלם: " + ex.Message); }
+            catch (Exception ex) { MessageBox.Show("שגיאה בLoad ingredients: " + ex.Message); }
         }
 
-        // בחירת מוצר
+        // Product selected
         private void cmbProducts_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (cmbProducts.SelectedValue == null) return;
@@ -63,7 +63,7 @@ namespace BakeryManagementSystem
             FindOrCreateRecipe(productId);
         }
 
-        // מציאת או יצירת מתכון
+        // Find or create the recipe
         private void FindOrCreateRecipe(int productId)
         {
             try
@@ -101,7 +101,7 @@ namespace BakeryManagementSystem
             catch (Exception ex) { MessageBox.Show("שגיאה בניהול מתכון: " + ex.Message); }
         }
 
-        // טעינת רשימת רכיבים
+        // Load the ingredient list
         private void LoadRecipeItems()
         {
             if (currentRecipeId == -1) return;
@@ -129,7 +129,7 @@ namespace BakeryManagementSystem
             catch (Exception ex) { MessageBox.Show("שגיאה בטעינת רכיבים: " + ex.Message); }
         }
 
-        // הוספת רכיב
+        // Add an ingredient
         private void btnAddIngredient_Click(object sender, RoutedEventArgs e)
         {
             if (currentRecipeId == -1) { MessageBox.Show("אנא בחר מוצר קודם"); return; }
@@ -165,7 +165,7 @@ namespace BakeryManagementSystem
             catch (Exception ex) { MessageBox.Show("שגיאה (אולי הרכיב כבר קיים?): " + ex.Message); }
         }
 
-        // הסרת רכיב
+        // Remove an ingredient
         private void btnRemove_Click(object sender, RoutedEventArgs e)
         {
             if (dgRecipeItems.SelectedItem == null) { MessageBox.Show("נא לבחור רכיב להסרה מהטבלה"); return; }
@@ -191,7 +191,7 @@ namespace BakeryManagementSystem
             catch (Exception ex) { MessageBox.Show("שגיאה במחיקה: " + ex.Message); }
         }
 
-        // --- הכפתור החדש לחזרה ---
+        // --- Back button ---
         private void btnBack_Click(object sender, RoutedEventArgs e)
         {
             this.Close();

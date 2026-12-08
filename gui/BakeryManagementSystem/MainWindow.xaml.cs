@@ -21,7 +21,7 @@ namespace BakeryManagementSystem
                 using (var conn = DatabaseHelper.GetConnection())
                 {
                     conn.Open();
-                    // שליפת השם והתפקיד
+                    // Get the name and role
                     string query = "SELECT first_name, role FROM employee WHERE employee_id = @id";
 
                     using (var cmd = new NpgsqlCommand(query, conn))
@@ -34,17 +34,17 @@ namespace BakeryManagementSystem
                             {
                                 if (reader.Read())
                                 {
-                                    // 1. שליפת הנתונים (אופציונלי, לשימוש עתידי)
+                                    // 1. Read the data (optional, for future use)
                                     string name = reader.GetString(0);
                                     string role = reader.GetString(1);
 
-                                    // 2. יצירת החלון הראשי
+                                    // 2. Create the main window
                                     MainMenuWindow menu = new MainMenuWindow();
 
-                                    // 3. הצגת החלון הראשי
+                                    // 3. Show the main window
                                     menu.Show();
 
-                                    // 4. סגירת חלון הכניסה הנוכחי
+                                    // 4. Close the login window
                                     this.Close();
                                 }
                                 else

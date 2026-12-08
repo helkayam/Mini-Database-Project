@@ -132,25 +132,25 @@ FROM public.hr_employee_map m
 WHERE d.manager_id = m.old_employee_id;
 
 
--- salaries.employee_id_new חייב להצביע לעובד קיים ב-employees
+-- salaries.employee_id_new must point to an existing employee in employees
 SELECT COUNT(*) AS orphan_salaries_new
 FROM public.salaries s
 LEFT JOIN public.employees e ON e.employee_id = s.employee_id_new
 WHERE e.employee_id IS NULL;
 
--- attendance.employee_id_new חייב להצביע לעובד קיים ב-employees
+-- attendance.employee_id_new must point to an existing employee in employees
 SELECT COUNT(*) AS orphan_attendance_new
 FROM public.attendance a
 LEFT JOIN public.employees e ON e.employee_id = a.employee_id_new
 WHERE e.employee_id IS NULL;
 
--- leaves.employee_id_new חייב להצביע לעובד קיים ב-employees
+-- leaves.employee_id_new must point to an existing employee in employees
 SELECT COUNT(*) AS orphan_leaves_new
 FROM public.leaves l
 LEFT JOIN public.employees e ON e.employee_id = l.employee_id_new
 WHERE e.employee_id IS NULL;
 
--- departments.manager_id_new חייב להצביע לעובד קיים ב-employees (רק אם יש manager_id)
+-- departments.manager_id_new must point to an existing employee in employees (only when manager_id is set)
 SELECT COUNT(*) AS orphan_dept_manager_new
 FROM public.departments d
 LEFT JOIN public.employees e ON e.employee_id = d.manager_id_new

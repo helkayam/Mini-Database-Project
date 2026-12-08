@@ -9,7 +9,7 @@ namespace BakeryManagementSystem
 {
     public partial class ProductsWindow : Window
     {
-        // משתנה גלובלי לחיפוש
+        // Class-level field used for search
         private DataTable dtProducts;
 
         public ProductsWindow()
@@ -18,7 +18,7 @@ namespace BakeryManagementSystem
             LoadData();
         }
 
-        // טעינת נתונים + הכנה לחיפוש
+        // Load data and prepare for search
         private void LoadData()
         {
             try
@@ -37,11 +37,11 @@ namespace BakeryManagementSystem
             }
             catch (Exception ex)
             {
-                MessageBox.Show("שגיאה בטעינת מוצרים: " + ex.Message);
+                MessageBox.Show("שגיאה בLoad products: " + ex.Message);
             }
         }
 
-        // חיפוש בזמן אמת
+        // Live search
         private void txtSearch_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (dtProducts == null) return;
@@ -49,7 +49,7 @@ namespace BakeryManagementSystem
             dtProducts.DefaultView.RowFilter = $"name LIKE '%{searchText}%'";
         }
 
-        // הוספת מוצר חדש
+        // Add a new product
         private void btnAdd_Click(object sender, RoutedEventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtName.Text) || cmbCategory.SelectedItem == null || string.IsNullOrWhiteSpace(txtPrice.Text))
@@ -73,7 +73,7 @@ namespace BakeryManagementSystem
                     }
                 }
 
-                // ניקוי ורענון
+                // Clear and refresh
                 txtName.Clear();
                 txtPrice.Clear();
                 LoadData();
@@ -82,7 +82,7 @@ namespace BakeryManagementSystem
             catch (Exception ex) { MessageBox.Show("שגיאה בהוספה: " + ex.Message); }
         }
 
-        // עדכון מוצר קיים
+        // Update an existing product
         private void btnUpdate_Click(object sender, RoutedEventArgs e)
         {
             if (dgProducts.SelectedItem == null)
@@ -113,7 +113,7 @@ namespace BakeryManagementSystem
                 LoadData();
                 MessageBox.Show("המוצר עודכן בהצלחה!");
 
-                // ניקוי שדות
+                // Clear fields
                 txtName.Clear();
                 txtPrice.Clear();
                 cmbCategory.SelectedIndex = -1;
@@ -121,7 +121,7 @@ namespace BakeryManagementSystem
             catch (Exception ex) { MessageBox.Show("שגיאה בעדכון: " + ex.Message); }
         }
 
-        // בחירת שורה מהטבלה ומילוי השדות למעלה
+        // Select a grid row and fill the input fields
         private void dgProducts_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (dgProducts.SelectedItem == null) return;
@@ -141,7 +141,7 @@ namespace BakeryManagementSystem
             }
         }
 
-        // מחיקה
+        // Delete
         private void btnDelete_Click(object sender, RoutedEventArgs e)
         {
             if (dgProducts.SelectedItem == null)

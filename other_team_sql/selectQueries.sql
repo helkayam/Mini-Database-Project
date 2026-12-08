@@ -1,7 +1,7 @@
 USE bakery;
 
 ---------------------------------------------------------
--- 1) השאילתה מציגה רשימת עובדים מלאה הכוללת פרטי עובד, שם המחלקה ושם התפקיד שלו.
+-- 1) Full employee list with employee details, department name and job title.
 ---------------------------------------------------------
 SELECT 
     e.employee_id,
@@ -17,20 +17,20 @@ ORDER BY d.department_name, e.last_name, e.first_name;
 
 
 ---------------------------------------------------------
--- 2) השאילתה מחזירה דוח כספי חודשי לכל מחלקה בארגון.
+-- 2) Monthly payroll report for each department.
 ---------------------------------------------------------
 SELECT 
     d.department_name,
-    YEAR(s.pay_date)  AS pay_year, #מוציא את השנה לפי תאריך התשלום
-    MONTH(s.pay_date) AS pay_month, #מוציא את החודש לפי תאריך התשלום
-    COUNT(DISTINCT e.employee_id) AS num_employees_paid, #סופר כמה עובדים שונים קיבלו שכר באותו מחלקה ובאותו החודש
-    SUM(s.total_salary)          AS total_payroll, #סוכם את השכר עבור כל העובדים באותו המחלקה ובאותו החודש
-    AVG(s.total_salary)          AS avg_salary #מחשב את ממוצע השכר עבור כל העובדים באותה מחלקה ובאותו החודש
+    YEAR(s.pay_date)  AS pay_year, # year of the pay date
+    MONTH(s.pay_date) AS pay_month, # month of the pay date
+    COUNT(DISTINCT e.employee_id) AS num_employees_paid, # distinct employees paid in that department and month
+    SUM(s.total_salary)          AS total_payroll, # total payroll for that department and month
+    AVG(s.total_salary)          AS avg_salary # average salary for that department and month
 FROM Salaries s
-JOIN Employees e ON s.employee_id = e.employee_id #שירשור בין 3 טבלאות
+JOIN Employees e ON s.employee_id = e.employee_id # join of 3 tables
 JOIN Departments d ON e.department_id = d.department_id
-GROUP BY d.department_name, pay_year, pay_month #איחוד המחלקות לפי שנה, מחלקה וחודש
-ORDER BY pay_year DESC, pay_month DESC, total_payroll DESC; #מיון לפי הסדר שכתוב
+GROUP BY d.department_name, pay_year, pay_month # group by department, year and month
+ORDER BY pay_year DESC, pay_month DESC, total_payroll DESC; # sort in the listed order
 
 
 --Post-integration optimized query 
@@ -55,7 +55,7 @@ ORDER BY
     total_payroll DESC;
 
 ---------------------------------------------------------
--- 3)  .מי עושה שעות נוספות? שעות עבודה יומיות לעובד, מי עושה מעל 8 שעות
+-- 3) Who works overtime? Daily hours per employee, more than 8 hours.
 
 ---------------------------------------------------------
 SELECT 
@@ -93,7 +93,7 @@ ORDER BY
 
 
 ---------------------------------------------------------
--- 4) SELECT – עובדים שנמצאים כרגע בחופשה מאושרת
+-- 4) SELECT – employees currently on approved leave
 ---------------------------------------------------------
 SELECT 
     e.employee_id,
@@ -106,7 +106,7 @@ SELECT
 FROM Leaves l
 JOIN Employees e ON l.employee_id = e.employee_id
 WHERE l.status = 'Approved'
-  AND CURDATE() BETWEEN l.start_date AND l.end_date; # בדיקה מי נמצא בחופשה בתאריך הזה
+  AND CURDATE() BETWEEN l.start_date AND l.end_date; # who is on leave on this date
 
 
 ---Post-integration optimized query
@@ -142,7 +142,7 @@ ORDER BY l.end_date DESC;
 
 
 ---------------------------------------------------------
--- 5)  עובדים שמעולם לא קיבלו בונוס 
+-- 5) Employees who never received a bonus 
 ---------------------------------------------------------
 SELECT 
     e.employee_id,
@@ -150,27 +150,27 @@ SELECT
     e.last_name,
     e.status
 FROM Employees e
-WHERE NOT EXISTS ( #תחזיר את מי שלא מתקיים עבורו התנאי
-    SELECT 1 #בדיקה האם יש תוצאה או אין
+WHERE NOT EXISTS ( # return those for whom the condition does not hold
+    SELECT 1 # check whether any row exists
     FROM Salaries s
     WHERE s.employee_id = e.employee_id
-      AND s.bonus > 0 #עבור כל עובד בטבלת שכר נבדוק האם יש לו בונוס גדול מ-0
+      AND s.bonus > 0 # for each employee in salaries, check for a bonus > 0
 );
 
 
 ---------------------------------------------------------
--- 6) שלושת העובדים עם הבונוס המצטבר הכי גבוה השנה
+-- 6) Top three employees by total bonus this year
 ---------------------------------------------------------
 SELECT 
-    e.employee_id, #שדה של תעודת זהות של העובד
-    CONCAT(e.first_name, ' ', e.last_name) AS full_name, #מחבר שם פרטי עם שם משפחה ושם בעמודה חדשה
-    SUM(s.bonus) AS total_bonus #סך הבונסים לעובד מסוים
+    e.employee_id, # employee id
+    CONCAT(e.first_name, ' ', e.last_name) AS full_name, # first + last name as a new column
+    SUM(s.bonus) AS total_bonus # total bonuses per employee
 FROM Employees e
-JOIN Salaries s ON e.employee_id = s.employee_id #צירוף טבעי בין טבלת משכורות לטבלת עובדים
-WHERE YEAR(s.pay_date) = YEAR(CURDATE()) #מסנן שורות לפי מי שתאריך התשלום שלו היה בשנה הנוכחית 
-GROUP BY e.employee_id, full_name #מקבץ לפי תעודת זהות ושם מלא
-ORDER BY total_bonus DESC #ממיין את העובדים לפי הבונוס מהגדול לקטן
-LIMIT 3; #לוקח רק ה3 הראשונים
+JOIN Salaries s ON e.employee_id = s.employee_id # join salaries to employees
+WHERE YEAR(s.pay_date) = YEAR(CURDATE()) # only payments made this year 
+GROUP BY e.employee_id, full_name # group by id and full name
+ORDER BY total_bonus DESC # sort by bonus, highest first
+LIMIT 3; # take only the top 3
 
 ---Post-integration optimized query
 --)
@@ -187,7 +187,7 @@ ORDER BY total_bonus DESC
 LIMIT 3;
 
 ---------------------------------------------------------
--- 7) השאילתה מציגה דוח הכולל את כל המחלקות בארגון, את שם המנהל של כל מחלקה (באמצעות צירוף לטבלת Employees), ואת מספר העובדים השייכים לכל מחלקה.
+-- 7) All departments with each department's manager name (joined from Employees) and its number of employees.
 
 ---------------------------------------------------------
 SELECT 
@@ -197,7 +197,7 @@ SELECT
     CONCAT(m.first_name, ' ', m.last_name) AS manager_name,
     COUNT(e.employee_id) AS num_employees
 FROM Departments d
-LEFT JOIN Employees m ON d.manager_id = m.employee_id    -- המנהל
-LEFT JOIN Employees e ON d.department_id = e.department_id  -- עובדי המחלקה
+LEFT JOIN Employees m ON d.manager_id = m.employee_id    -- the manager
+LEFT JOIN Employees e ON d.department_id = e.department_id  -- the department's employees
 GROUP BY d.department_id, d.department_name, d.manager_id, manager_name
 ORDER BY d.department_name;

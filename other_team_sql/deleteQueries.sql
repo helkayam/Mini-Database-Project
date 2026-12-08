@@ -1,15 +1,15 @@
 USE bakery;
 
 ---------------------------------------------------------
--- DELETE  מחיקת רשומות נוכחות ישנות של לפני שנה
+-- DELETE – remove attendance records older than one year
 ---------------------------------------------------------
-SET SQL_SAFE_UPDATES = 1; #בדיקה מה צריך להימחק
+SET SQL_SAFE_UPDATES = 1; # check what will be deleted
 
 SELECT attendance_id, work_date
 FROM Attendance
 WHERE YEAR(work_date) = 2024;
 
-SET SQL_SAFE_UPDATES = 0; #מחיקה
+SET SQL_SAFE_UPDATES = 0; # delete
 
 DELETE FROM Attendance
 WHERE YEAR(work_date) = 2024;
@@ -17,16 +17,16 @@ WHERE YEAR(work_date) = 2024;
 
 
 ---------------------------------------------------------
--- DELETE   מחיקת בקשות חופשה שנדחו לפני יותר משנה
+-- DELETE – remove leave requests rejected more than a year ago
 ---------------------------------------------------------
-SET SQL_SAFE_UPDATES = 1; #בדיקה מה צריך להימחק
+SET SQL_SAFE_UPDATES = 1; # check what will be deleted
 
 SELECT *
 FROM Leaves
 WHERE status = 'Rejected'
   AND end_date < DATE_SUB(CURDATE(), INTERVAL 1 YEAR);
 
-SET SQL_SAFE_UPDATES = 0;#מחיקה
+SET SQL_SAFE_UPDATES = 0;# delete
 
 DELETE FROM Leaves
 WHERE status   = 'Rejected'
@@ -36,9 +36,9 @@ WHERE status   = 'Rejected'
 
 
 ---------------------------------------------------------
--- DELETE  מחיקת משכורות של עובדים שמסומנים כ-"Fired"
+-- DELETE – remove salaries of employees marked as "Fired"
 ---------------------------------------------------------
-SELECT * #מחיקה מה צריך להימחק
+SELECT * # check what will be deleted
 FROM Salaries
 WHERE employee_id IN (
     SELECT employee_id
@@ -46,7 +46,7 @@ WHERE employee_id IN (
     WHERE status = 'Fired'
 );
 
-DELETE FROM Salaries #מחיקה
+DELETE FROM Salaries # delete
 WHERE employee_id IN (
     SELECT employee_id
     FROM Employees

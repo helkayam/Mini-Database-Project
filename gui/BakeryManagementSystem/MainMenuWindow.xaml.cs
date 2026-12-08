@@ -7,12 +7,12 @@ namespace BakeryManagementSystem
     {
         public MainMenuWindow()
         {
-            InitializeComponent(); // הפקודה הזו טוענת את העיצוב מה-XAML
+            InitializeComponent(); // Loads the layout from the XAML
         }
         private void btnInventory_Click(object sender, RoutedEventArgs e)
         {
             InventoryWindow inv = new InventoryWindow();
-            inv.ShowDialog(); // פותח את החלון ומונע חזרה לראשי עד שסוגרים
+            inv.ShowDialog(); // Opens the window modally (main menu is blocked until it closes)
         }
 
         private void btnProducts_Click(object sender, RoutedEventArgs e)
@@ -35,7 +35,7 @@ namespace BakeryManagementSystem
 
         private void btnExit_Click(object sender, RoutedEventArgs e)
         {
-            // חזרה למסך הכניסה
+            // Back to the login screen
             MainWindow login = new MainWindow();
             login.Show();
             this.Close();

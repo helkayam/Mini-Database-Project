@@ -41,7 +41,7 @@ SELECT
         ELSE 'OK'
     END AS inventory_status
 FROM (
-    -- חישוב שימוש: (כמות במתכון / תפוקת מתכון) * כמות ייצור בפועל
+    -- Usage = (quantity in recipe / recipe yield) * actual production quantity
     SELECT 
         ri.ingredient_id,
         i.name AS ingredient_name,
@@ -113,11 +113,12 @@ ORDER BY profit_margin_percent DESC;
 
 --5) Products that can be made from ingredients nearing expiration in the next 30 days
 
-CREATE VIEW lastVersionRecipeProduct AS
+with lastVersionRecipeProduct AS(
 SELECT DISTINCT ON (product_id)
 	product_id, recipe_id, version_no,yield_units
 FROM Recipe
-ORDER BY product_id,version_no DESC;
+ORDER BY product_id,version_no DESC
+)
 
 SELECT p.product_id as product_id,
        p.name as product_name,

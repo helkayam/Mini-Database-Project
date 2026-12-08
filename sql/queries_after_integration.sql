@@ -1,7 +1,7 @@
 
 -- 1) This query compares planned shift assignments with actual attendance to identify employees who either did not show up or worked fewer hours than scheduled.
 WITH ShiftHours AS (
-    -- חישוב שעות מתוכננות פעם אחת כדי לא לחזור על הקוד
+    -- Compute planned hours once to avoid repeating code
     SELECT 
         shift_id,
         shift_date,
@@ -20,7 +20,7 @@ SELECT
     a.task_name,   
     COALESCE(att.hours_worked, 0) AS actual_hours,
     sh.planned_hours,
-    -- הסטטוס עכשיו הרבה יותר קריא
+    -- The status is now much more readable
     CASE
         WHEN att.attendance_id IS NULL THEN 'NO_SHOW'
         WHEN COALESCE(att.hours_worked, 0) < sh.planned_hours THEN 'PARTIAL'
@@ -29,9 +29,9 @@ SELECT
 FROM assignment a
 JOIN employees e ON e.employee_id = a.employee_id
 JOIN station st ON st.station_id = a.station_id
-JOIN ShiftHours sh ON sh.shift_id = a.shift_id -- חיבור לחישוב השעות שעשינו למעלה
+JOIN ShiftHours sh ON sh.shift_id = a.shift_id -- join to the hours computed above
 LEFT JOIN attendance att ON att.shift_id = a.shift_id AND att.employee_id = a.employee_id
--- סינון של אלו שלא עבדו מספיק או לא הגיעו
+-- Keep only those who did not work enough or did not show up
 WHERE att.attendance_id IS NULL 
    OR COALESCE(att.hours_worked, 0) < sh.planned_hours
 ORDER BY sh.shift_date DESC, e.last_name;
@@ -53,7 +53,7 @@ SELECT
     ROUND(COALESCE(r.total_revenue, 0) - COALESCE(l.total_labor_cost, 0), 2) AS profit
 FROM shift s
 LEFT JOIN (
-    -- הכנסות לפי משמרת
+    -- Revenue per shift
     SELECT
         pr.shift_id,
         SUM(pr.quantity_output * p.price) AS total_revenue
@@ -62,7 +62,7 @@ LEFT JOIN (
     GROUP BY pr.shift_id
 ) r ON r.shift_id = s.shift_id
 LEFT JOIN (
-    -- עלות עבודה לפי משמרת (מתוקן מ-work_date ל-shift_id)
+    -- Labor cost per shift (changed from work_date to shift_id)
     SELECT
         a.shift_id,
         SUM(a.hours_worked * j.base_salary) AS total_labor_cost
@@ -76,13 +76,13 @@ ORDER BY s.shift_date, s.shift_id;
 -- 3) The query outputs an employee productivity ranking, presenting each employee’s total production, total worked hours, and calculated output per hour,
 -- making it easy to identify the most and least efficient workers.
 WITH ShiftHeadcount AS (
-    -- חישוב כמה עובדים היו בכל משמרת
+    -- Count employees per shift
     SELECT shift_id, COUNT(employee_id) as staff_count
     FROM assignment
     GROUP BY shift_id
 ),
 EmployeeOutput AS (
-    -- חלוקת ייצור המשמרת במספר העובדים שהיו בה
+    -- Divide shift output by the number of employees in it
     SELECT 
         a.employee_id,
         SUM(p.quantity_output / NULLIF(sh.staff_count, 0)) AS distributed_output
@@ -193,7 +193,7 @@ SELECT
     COALESCE(asg_prod.assigned_output, 0) AS assigned_output_this_year
 FROM employees e
 JOIN (
-    -- סה"כ בונוסים השנה לכל עובד
+    -- Total bonuses this year per employee
     SELECT
         employee_id,
         SUM(bonus) AS total_bonus_this_year
@@ -203,7 +203,7 @@ JOIN (
 ) b
     ON b.employee_id = e.employee_id
 LEFT JOIN (
-    -- תרומה כתפקיד מוביל: סה"כ תפוקה של הפקות שהעובד הוביל השנה
+    -- Contribution as leader: total output of productions the employee led this year
     SELECT
         leader_employee_id AS employee_id,
         SUM(quantity_output) AS led_output
@@ -213,7 +213,7 @@ LEFT JOIN (
 ) lead_prod
     ON lead_prod.employee_id = e.employee_id
 LEFT JOIN (
-    -- תרומה דרך שיבוץ: סה"כ תפוקה בהפקות שהעובד שובץ אליהן (אותו shift + station) השנה
+    -- Contribution via assignment: total output of productions the employee was assigned to (same shift + station) this year
     SELECT
         a.employee_id,
         SUM(pr.quantity_output) AS assigned_output

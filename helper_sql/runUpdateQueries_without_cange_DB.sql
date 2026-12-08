@@ -1,18 +1,18 @@
 BEGIN;
 
--- 1) בדיקה לפני (כמה מושפעים)
+-- 1) Check before (how many rows are affected)
 SELECT COUNT(*) AS will_be_ongoing
 FROM public.leaves
 WHERE status = 'Approved'
   AND CURRENT_DATE BETWEEN start_date AND end_date;
 
--- 1) ה-UPDATE עצמו
+-- 1) The UPDATE itself
 UPDATE public.leaves
 SET status = 'Ongoing'
 WHERE status = 'Approved'
   AND CURRENT_DATE BETWEEN start_date AND end_date;
 
--- 1) בדיקה אחרי
+-- 1) Check after
 SELECT COUNT(*) AS now_ongoing
 FROM public.leaves
 WHERE status = 'Ongoing'
@@ -22,7 +22,7 @@ ROLLBACK;
 
 BEGIN;
 
--- מי המנהל "אמור" להיות לכל מחלקה (לפי הכלל)
+-- Who the manager "should" be for each department (by the rule)
 WITH first_hire AS (
   SELECT department_id, MIN(hire_date) AS first_hire
   FROM public.employees
@@ -42,7 +42,7 @@ FROM public.departments d
 JOIN candidate c ON c.department_id = d.department_id
 WHERE d.manager_id IS DISTINCT FROM c.new_manager_id;
 
--- ה-UPDATE בפועל (אבל בתוך טרנזקציה)
+-- The actual UPDATE (inside a transaction)
 WITH first_hire AS (
   SELECT department_id, MIN(hire_date) AS first_hire
   FROM public.employees
@@ -62,7 +62,7 @@ SET manager_id = c.new_manager_id
 FROM candidate c
 WHERE d.department_id = c.department_id;
 
--- כמה מחלקות עוד שונות אחרי ה-UPDATE (אמור להיות 0)
+-- How many departments still differ after the UPDATE (should be 0)
 WITH first_hire AS (
   SELECT department_id, MIN(hire_date) AS first_hire
   FROM public.employees
@@ -100,7 +100,7 @@ FROM public.employees e
 WHERE e.employee_id = s.employee_id
   AND e.gender = 'Female';
 
--- בדיקה "אחרי" בתוך הטרנזקציה (רואים שהמספרים השתנו)
+-- "After" check inside the transaction (the numbers changed)
 SELECT s.employee_id, e.first_name, e.last_name, e.gender, s.bonus, s.total_salary
 FROM public.salaries s
 JOIN public.employees e ON e.employee_id = s.employee_id

@@ -9,15 +9,15 @@ namespace BakeryManagementSystem
 {
     public partial class InventoryWindow : Window
     {
-        // --- שינוי 1: משתנה גלובלי (כאן מגדירים אותו כדי שכולם יכירו אותו) ---
+        // --- Class-level field (defined here so all methods can use it) ---
         private DataTable dtIngredients;
         public InventoryWindow()
         {
             InitializeComponent();
-            LoadData(); // טעינת הנתונים מיד כשהחלון נפתח
+            LoadData(); // Load data as soon as the window opens
         }
 
-        // פונקציה לטעינת הנתונים לטבלה
+        // Load the data into the grid
         private void LoadData()
         {
             try
@@ -29,11 +29,11 @@ namespace BakeryManagementSystem
 
                     NpgsqlDataAdapter da = new NpgsqlDataAdapter(query, conn);
 
-                    // כאן השינוי: אנחנו ממלאים את המשתנה הגלובלי
+                    // Fill the class-level field
                     dtIngredients = new DataTable();
                     da.Fill(dtIngredients);
 
-                    // קישור לטבלה במסך
+                    // Bind to the on-screen grid
                     dgIngredients.ItemsSource = dtIngredients.DefaultView;
                 }
             }
@@ -43,10 +43,10 @@ namespace BakeryManagementSystem
             }
         }
 
-        // כפתור הוספה
+        // Add button
         private void btnAdd_Click(object sender, RoutedEventArgs e)
         {
-            // בדיקת תקינות קלט בסיסית
+            // Basic input validation
             if (string.IsNullOrWhiteSpace(txtName.Text) || cmbUnit.SelectedItem == null || string.IsNullOrWhiteSpace(txtCost.Text))
             {
                 MessageBox.Show("נא למלא את כל השדות");
@@ -64,20 +64,20 @@ namespace BakeryManagementSystem
                     {
                         cmd.Parameters.AddWithValue("n", txtName.Text);
                         cmd.Parameters.AddWithValue("u", (cmbUnit.SelectedItem as ComboBoxItem).Content.ToString());
-                        cmd.Parameters.AddWithValue("c", decimal.Parse(txtCost.Text)); // המרה למספר עשרוני
+                        cmd.Parameters.AddWithValue("c", decimal.Parse(txtCost.Text)); // Convert to decimal
 
-                        // ברירת מחדל לאלרגן היא NO אם לא נבחר
+                        // Allergen defaults to NO if nothing is selected
                         string allergen = "NO";
                         if (cmbAllergen.SelectedItem != null)
                             allergen = (cmbAllergen.SelectedItem as ComboBoxItem).Content.ToString();
 
                         cmd.Parameters.AddWithValue("a", allergen);
 
-                        cmd.ExecuteNonQuery(); // ביצוע ההוספה
+                        cmd.ExecuteNonQuery(); // Execute the insert
                     }
                 }
 
-                // ניקוי השדות ורענון הטבלה
+                // Clear the fields and refresh the grid
                 txtName.Clear();
                 txtCost.Clear();
                 LoadData();
@@ -89,19 +89,19 @@ namespace BakeryManagementSystem
             }
         }
 
-        // כפתור מחיקה
+        // Delete button
         private void btnDelete_Click(object sender, RoutedEventArgs e)
         {
-            // בדיקה אם נבחרה שורה
+            // Check that a row is selected
             if (dgIngredients.SelectedItem == null)
             {
                 MessageBox.Show("נא לבחור שורה למחיקה");
                 return;
             }
 
-            // המרה של השורה שנבחרה לאובייקט שאפשר לקרוא ממנו
+            // Cast the selected row to a readable object
             DataRowView row = (DataRowView)dgIngredients.SelectedItem;
-            int id = (int)row["ingredient_id"]; // שליפת ה-ID
+            int id = (int)row["ingredient_id"]; // Get the ID
 
             if (MessageBox.Show("האם למחוק את פריט מספר " + id + "?", "אישור מחיקה", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
             {
@@ -117,7 +117,7 @@ namespace BakeryManagementSystem
                             cmd.ExecuteNonQuery();
                         }
                     }
-                    LoadData(); // רענון אחרי מחיקה
+                    LoadData(); // Refresh after delete
                 }
                 catch (Exception ex)
                 {
@@ -133,22 +133,22 @@ namespace BakeryManagementSystem
 
         private void btnBack_Click(object sender, RoutedEventArgs e)
         {
-            this.Close(); // סגירת החלון הנוכחי
+            this.Close(); // Close the current window
         }
 
-        // פונקציה שמופעלת כשבוחרים שורה בטבלה
+        // Runs when a grid row is selected
         private void dgIngredients_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
         {
             if (dgIngredients.SelectedItem == null) return;
 
-            // המרת השורה שנבחרה לאובייקט שאפשר לקרוא
+            // Cast the selected row to a readable object
             DataRowView row = (DataRowView)dgIngredients.SelectedItem;
 
-            // מילוי השדות למעלה בנתונים מהשורה
+            // Fill the input fields from the row
             txtName.Text = row["name"].ToString();
             txtCost.Text = row["cost_per_unit"].ToString();
 
-            // בחירת הערך הנכון ב-ComboBox של היחידות
+            // Select the matching value in the units ComboBox
             string unit = row["unit"].ToString();
             foreach (ComboBoxItem item in cmbUnit.Items)
             {
@@ -159,7 +159,7 @@ namespace BakeryManagementSystem
                 }
             }
 
-            // בחירת הערך הנכון באלרגנים
+            // Select the matching allergen value
             string allergen = row["allergen_flag"].ToString();
             foreach (ComboBoxItem item in cmbAllergen.Items)
             {
@@ -173,14 +173,14 @@ namespace BakeryManagementSystem
 
         private void btnUpdate_Click(object sender, RoutedEventArgs e)
         {
-            // 1. בדיקה שנבחרה שורה לעדכון
+            // 1. Check that a row is selected for update
             if (dgIngredients.SelectedItem == null)
             {
                 MessageBox.Show("יש לבחור שורה בטבלה כדי לעדכן אותה");
                 return;
             }
 
-            // 2. שליפת ה-ID של השורה המסומנת (כדי שנדע את מי לעדכן)
+            // 2. Get the selected row's ID (so we know which row to update)
             DataRowView row = (DataRowView)dgIngredients.SelectedItem;
             int idToUpdate = (int)row["ingredient_id"];
 
@@ -189,12 +189,12 @@ namespace BakeryManagementSystem
                 using (var conn = DatabaseHelper.GetConnection())
                 {
                     conn.Open();
-                    // שאילתת SQL לעדכון
+                    // SQL update query
                     string query = "UPDATE ingredient SET name=@n, unit=@u, cost_per_unit=@c, allergen_flag=@a WHERE ingredient_id=@id";
 
                     using (var cmd = new NpgsqlCommand(query, conn))
                     {
-                        // הזנת הפרמטרים מתיבות הטקסט (המעודכנות)
+                        // Parameters from the (edited) text boxes
                         cmd.Parameters.AddWithValue("n", txtName.Text);
                         cmd.Parameters.AddWithValue("u", (cmbUnit.SelectedItem as ComboBoxItem).Content.ToString());
                         cmd.Parameters.AddWithValue("c", decimal.Parse(txtCost.Text));
@@ -204,18 +204,18 @@ namespace BakeryManagementSystem
                             allergen = (cmbAllergen.SelectedItem as ComboBoxItem).Content.ToString();
                         cmd.Parameters.AddWithValue("a", allergen);
 
-                        // ה-ID המקורי (כדי לא לעדכן את כל הטבלה בטעות!)
+                        // The original ID (so we don't update the whole table by mistake!)
                         cmd.Parameters.AddWithValue("id", idToUpdate);
 
                         cmd.ExecuteNonQuery();
                     }
                 }
 
-                // ניקוי ורענון
+                // Clear and refresh
                 MessageBox.Show("המוצר עודכן בהצלחה!");
-                LoadData(); // טוען מחדש את הטבלה כדי לראות את השינוי
+                LoadData(); // Reload the grid to show the change
 
-                // ניקוי השדות
+                // Clear the fields
                 txtName.Clear();
                 txtCost.Clear();
                 cmbUnit.SelectedIndex = -1;
@@ -227,16 +227,16 @@ namespace BakeryManagementSystem
             }
         }
 
-        // אירוע שמופעל בכל פעם שמקלידים אות בתיבת החיפוש
+        // Fires on every keystroke in the search box
         private void txtSearch_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (dtIngredients == null) return;
 
-            // שליפת הטקסט שהוקלד
+            // Get the typed text
             string searchText = txtSearch.Text;
 
-            // סינון התצוגה (DataView)
-            // השורה הזו אומרת: תציג רק שורות שהעמודה 'name' מכילה את הטקסט שהוקלד
+            // Filter the view (DataView)
+            // Show only rows whose 'name' column contains the typed text
             dtIngredients.DefaultView.RowFilter = $"name LIKE '%{searchText}%'";
         }
     }

@@ -27,7 +27,7 @@ SELECT
     ISK.total_quantity,
     (ISK.total_quantity - IU.used_amount) AS remaining_quantity
 FROM (
-    -- שימוש אמיתי בחומרי גלם לפי כל ההפקות
+    -- Actual ingredient usage across all productions
     SELECT 
         ri.ingredient_id,
         i.name AS ingredient_name,
@@ -40,7 +40,7 @@ FROM (
     GROUP BY ri.ingredient_id, i.name
 ) AS IU
 LEFT JOIN (
-    -- כמה יש במלאי מתוך באצ'ים
+    -- How much is in stock, from batches
     SELECT 
         ingredient_id,
         SUM(quantity_current) AS total_quantity
@@ -184,7 +184,7 @@ ORDER BY
 USE bakery;
 
 ---------------------------------------------------------
--- 1) השאילתה מציגה רשימת עובדים מלאה הכוללת פרטי עובד, שם המחלקה ושם התפקיד שלו.
+-- 1) Full employee list with employee details, department name and job title.
 ---------------------------------------------------------
 SELECT 
     e.employee_id,
@@ -200,7 +200,7 @@ ORDER BY d.department_name, e.last_name, e.first_name;
 
 
 ---------------------------------------------------------
--- 2) השאילתה מחזירה דוח כספי חודשי לכל מחלקה בארגון.
+-- 2) Monthly payroll report for each department.
 ---------------------------------------------------------
 
 
@@ -226,7 +226,7 @@ ORDER BY
     total_payroll DESC;
 
 ---------------------------------------------------------
--- 3)  .מי עושה שעות נוספות? שעות עבודה יומיות לעובד, מי עושה מעל 8 שעות
+-- 3) Who works overtime? Daily hours per employee, more than 8 hours.
 
 ---------------------------------------------------------
 
@@ -253,7 +253,7 @@ ORDER BY
 
 
 ---------------------------------------------------------
--- 4) SELECT – עובדים שנמצאים כרגע בחופשה מאושרת
+-- 4) SELECT – employees currently on approved leave
 ---------------------------------------------------------
 
 
@@ -290,7 +290,7 @@ ORDER BY l.end_date DESC;
 
 
 ---------------------------------------------------------
--- 5)  עובדים שמעולם לא קיבלו בונוס 
+-- 5) Employees who never received a bonus 
 ---------------------------------------------------------
 SELECT 
     e.employee_id,
@@ -298,16 +298,16 @@ SELECT
     e.last_name,
     e.status
 FROM Employees e
-WHERE NOT EXISTS ( #תחזיר את מי שלא מתקיים עבורו התנאי
-    SELECT 1 #בדיקה האם יש תוצאה או אין
+WHERE NOT EXISTS ( # return those for whom the condition does not hold
+    SELECT 1 # check whether any row exists
     FROM Salaries s
     WHERE s.employee_id = e.employee_id
-      AND s.bonus > 0 #עבור כל עובד בטבלת שכר נבדוק האם יש לו בונוס גדול מ-0
+      AND s.bonus > 0 # for each employee in salaries, check for a bonus > 0
 );
 
 
 ---------------------------------------------------------
--- 6) שלושת העובדים עם הבונוס המצטבר הכי גבוה השנה
+-- 6) Top three employees by total bonus this year
 ---------------------------------------------------------
 
 ---Post-integration optimized query
@@ -325,7 +325,7 @@ ORDER BY total_bonus DESC
 LIMIT 3;
 
 ---------------------------------------------------------
--- 7) השאילתה מציגה דוח הכולל את כל המחלקות בארגון, את שם המנהל של כל מחלקה (באמצעות צירוף לטבלת Employees), ואת מספר העובדים השייכים לכל מחלקה.
+-- 7) All departments with each department's manager name (joined from Employees) and its number of employees.
 
 ---------------------------------------------------------
 SELECT 
@@ -335,8 +335,8 @@ SELECT
     CONCAT(m.first_name, ' ', m.last_name) AS manager_name,
     COUNT(e.employee_id) AS num_employees
 FROM Departments d
-LEFT JOIN Employees m ON d.manager_id = m.employee_id    -- המנהל
-LEFT JOIN Employees e ON d.department_id = e.department_id  -- עובדי המחלקה
+LEFT JOIN Employees m ON d.manager_id = m.employee_id    -- the manager
+LEFT JOIN Employees e ON d.department_id = e.department_id  -- the department's employees
 GROUP BY d.department_id, d.department_name, d.manager_id, manager_name
 ORDER BY d.department_name;
 
@@ -344,13 +344,13 @@ ORDER BY d.department_name;
 USE bakery;
 
 /* =====================================================
-   UPDATE – 3 שאילתות עדכון
+   UPDATE – 3 update queries
    ===================================================== */
 
 ---------------------------------------------------------
--- אם חופשה אושרה והיום נמצא בתוך הטווח החופשה מוגדרת כחופשה בפועל 
+-- If a leave is approved and today is within its range, mark it as an active leave 
 ---------------------------------------------------------
-SET SQL_SAFE_UPDATES = 0; #בשביל שהשאילתה תעבוד נריץ את זה
+SET SQL_SAFE_UPDATES = 0; # required for the query to run
 
 
 UPDATE Leaves
@@ -358,39 +358,39 @@ SET status = 'Ongoing'
 WHERE status = 'Approved'
   AND CURDATE() BETWEEN start_date AND end_date;
 
-SET SQL_SAFE_UPDATES = 1; #נבטל בסוף ונחזיר למצב בטוח
+SET SQL_SAFE_UPDATES = 1; # restore safe mode at the end
 
 
 ---------------------------------------------------------
--- השאילתה מעדכנת את מנהל כל מחלקה בהתאם לעובד הוותיק ביותר והפעיל במחלקה.
+-- Set each department's manager to its most senior active employee.
 ---------------------------------------------------------
-SET SQL_SAFE_UPDATES = 0; #בשביל שהשאילתה תעבוד נריץ את זה
+SET SQL_SAFE_UPDATES = 0; # required for the query to run
 
 UPDATE Departments d
 JOIN (
     SELECT 
         department_id,
         MIN(hire_date) AS first_hire
-        # מוצאים את תאריך ההעסקה הכי מוקדם (הוותיק ביותר)
+        # find the earliest hire date (most senior)
     FROM Employees
     WHERE department_id IS NOT NULL
-      AND status = 'Active'   # רק עובדים פעילים נחשבים למועמדים לניהול
-    GROUP BY department_id    # לכל מחלקה מחזירים תאריך קליטה ראשון
+      AND status = 'Active'   # only active employees are manager candidates
+    GROUP BY department_id    # first hire date per department
 ) AS x                            
-    ON d.department_id = x.department_id    # מצרפים את המחלקות לנתוני תאריך הקליטה הראשון של כל מחלקה
+    ON d.department_id = x.department_id    # join departments to their first hire date
 JOIN Employees e 
-    ON e.department_id = d.department_id   # מצרפים שוב לטבלת העובדים כדי למצוא מי העובד במחלקה הזו
-   AND e.hire_date = x.first_hire  # העובד שהתקבל בתאריך ההעסקה המוקדם ביותר
-   AND e.status = 'Active'   # לוודא שוב שהעובד פעיל (לא Inactive)
-SET d.manager_id = e.employee_id; # מגדירים את העובד הוותיק והפעיל ביותר בתור מנהל המחלקה
+    ON e.department_id = d.department_id   # join employees again to find that employee
+   AND e.hire_date = x.first_hire  # the employee hired on the earliest date
+   AND e.status = 'Active'   # make sure the employee is active (not Inactive)
+SET d.manager_id = e.employee_id; # set the most senior active employee as manager
 
 
-SET SQL_SAFE_UPDATES = 1; #נבטל בסוף ונחזיר למצב בטוח
+SET SQL_SAFE_UPDATES = 1; # restore safe mode at the end
 
 ---------------------------------------------------------
--- הוספה של 250 שקל למשכורת הסופית לכל מי שהיא אישה
+-- Add 250 NIS to the total salary of every female employee
 ---------------------------------------------------------
-SET SQL_SAFE_UPDATES = 0; #בשביל שהשאילתה תעבוד נריץ את זה
+SET SQL_SAFE_UPDATES = 0; # required for the query to run
 
 UPDATE Salaries s
 JOIN Employees e ON s.employee_id = e.employee_id
@@ -398,9 +398,9 @@ SET
     s.total_salary = s.total_salary + 250
 WHERE e.gender = 'Female';
 
-SET SQL_SAFE_UPDATES = 1; #נבטל בסוף ונחזיר למצב בטוח
+SET SQL_SAFE_UPDATES = 1; # restore safe mode at the end
 
-#עוזר לבדיקה של לפני ואחרי לראות שהתעדכן
+# helper to compare before/after and see the update
 SELECT 
     s.employee_id,
     e.first_name,
@@ -416,15 +416,15 @@ WHERE e.gender = 'Female';
 USE bakery;
 
 ---------------------------------------------------------
--- DELETE  מחיקת רשומות נוכחות ישנות של לפני שנה
+-- DELETE – remove attendance records older than one year
 ---------------------------------------------------------
-SET SQL_SAFE_UPDATES = 1; #בדיקה מה צריך להימחק
+SET SQL_SAFE_UPDATES = 1; # check what will be deleted
 
 SELECT attendance_id, work_date
 FROM Attendance
 WHERE YEAR(work_date) = 2024;
 
-SET SQL_SAFE_UPDATES = 0; #מחיקה
+SET SQL_SAFE_UPDATES = 0; # delete
 
 DELETE FROM Attendance
 WHERE YEAR(work_date) = 2024;
@@ -432,16 +432,16 @@ WHERE YEAR(work_date) = 2024;
 
 
 ---------------------------------------------------------
--- DELETE   מחיקת בקשות חופשה שנדחו לפני יותר משנה
+-- DELETE – remove leave requests rejected more than a year ago
 ---------------------------------------------------------
-SET SQL_SAFE_UPDATES = 1; #בדיקה מה צריך להימחק
+SET SQL_SAFE_UPDATES = 1; # check what will be deleted
 
 SELECT *
 FROM Leaves
 WHERE status = 'Rejected'
   AND end_date < DATE_SUB(CURDATE(), INTERVAL 1 YEAR);
 
-SET SQL_SAFE_UPDATES = 0;#מחיקה
+SET SQL_SAFE_UPDATES = 0;# delete
 
 DELETE FROM Leaves
 WHERE status   = 'Rejected'
@@ -451,9 +451,9 @@ WHERE status   = 'Rejected'
 
 
 ---------------------------------------------------------
--- DELETE  מחיקת משכורות של עובדים שמסומנים כ-"Fired"
+-- DELETE – remove salaries of employees marked as "Fired"
 ---------------------------------------------------------
-SELECT * #מחיקה מה צריך להימחק
+SELECT * # check what will be deleted
 FROM Salaries
 WHERE employee_id IN (
     SELECT employee_id
@@ -461,7 +461,7 @@ WHERE employee_id IN (
     WHERE status = 'Fired'
 );
 
-DELETE FROM Salaries #מחיקה
+DELETE FROM Salaries # delete
 WHERE employee_id IN (
     SELECT employee_id
     FROM Employees
@@ -472,46 +472,46 @@ WHERE employee_id IN (
 
 --query on db after integration
 '''
-1) פער תכנון מול ביצוע (Assignment vs Attendance)
+1) Planned vs actual (Assignment vs Attendance)
 
-מי שובץ למשמרת אבל בפועל לא הגיע / הגיע חלקית (לפי date_work מול shift_date).
-תועלת: בקרה על אי־התאמות, משמעת, ותכנון מחדש.
+Who was assigned to a shift but did not show up / partially showed up (date_work vs shift_date).
+Benefit: control of mismatches, discipline and re-planning.
 
-2) עלות שכר מול תפוקת ייצור לפי משמרת
+2) Labor cost vs production output per shift
 
-לכל shift: סה״כ תפוקה (production.quantity_output) מול עלות שכר של העובדים שעבדו באותו יום (attendance.worked_hours × wage משוער/סלרי).
-תועלת: רווחיות תפעולית לפי משמרת.
+For each shift: total output (production.quantity_output) vs labor cost of employees who worked that day (attendance.worked_hours × estimated wage/salary).
+Benefit: operational profitability per shift.
 
 
-3) תפוקה לשעת עבודה לפי עובד (Productivity KPI)
+3) Output per work hour per employee (Productivity KPI)
 
-תפוקה כוללת של משמרות בהן העובד השתתף / סה״כ שעות עבודה שלו באותם ימים.
-תועלת: זיהוי מצטיינים/צווארי בקבוק.
+Total output of shifts the employee took part in / their total work hours on those days.
+Benefit: spotting top performers / bottlenecks.
 
-4) איתור שעות נוספות + עומס משמרות
+4) Overtime and shift load
 
-עובדים שעברו סף שעות בחודש (כמו אצלם), אבל עם חתך: באילו stations/shift_types זה קורה.
-תועלת: ניהול עומסים ושחיקה.
+Employees over a monthly hours threshold (like the other team's query), broken down by station/shift_type.
+Benefit: managing workload and burnout.
 
-5) “סיכון כשל תפעולי” לעמדות
+5) "Operational failure risk" per station
 
-Stations עם ייצור גבוה אבל עם הרבה חוסרים בנוכחות/החלפות עובדים (פערי assignment/attendance).
-תועלת: זיהוי עמדות בעייתיות תפעולית.
+Stations with high output but many attendance gaps / employee swaps (assignment/attendance gaps).
+Benefit: identifying operationally problematic stations.
 
-6) בונוסים מבוססי ביצועים (Salaries bonus ↔ Production)
+6) Performance-based bonuses (Salaries bonus ↔ Production)
 
-3 עובדים עם הכי הרבה בונוסים השנה (כמו אצלם) + להוסיף: מה הייתה התרומה שלהם לתפוקה (בהובלה או בשיבוץ להפקות).
-תועלת: הצדקת תגמול מול תרומה.
+Top 3 employees by bonus this year (like the other team's query) plus their contribution to output (as leader or via assignment).
+Benefit: justifying rewards against contribution.
 
-7) “צוות מנצח” – קומבינציות עובדים שמביאות תפוקה גבוהה
+7) "Winning team" – employee combinations with high output
 
-מציאת זוגות/שלישיות עובדים שמופיעים יחד באותן משמרות/תחנות שמייצרות מעל הממוצע.
-תועלת: אופטימיזציה לשיבוץ צוותים.
+Find pairs/triples of employees who work together in shifts/stations producing above average.
+Benefit: optimizing team assignment.
 
-8) “מוצר בעייתי” – הרבה ייצור אבל רווחיות נמוכה + עלות עבודה גבוהה
+8) "Problem product" – high volume but low margin and high labor cost
 
-מוצרים עם margin נמוך (מהשאילתה שלכם) ובנוסף דורשים הרבה שעות עבודה/חזרות על station עמוס.
-תועלת: החלטה עסקית: לשפר מתכון / להעלות מחיר / להפסיק מוצר.
+Products with a low margin that also need many work hours / repeats on a busy station.
+Benefit: business decision – improve recipe / raise price / drop product.
 '''
 
 -- 1) This query compares planned shift assignments with actual attendance to identify employees who either did not show up or worked fewer hours than scheduled.
@@ -564,7 +564,7 @@ ORDER BY s.shift_date DESC, e.last_name;
 
 
 
--- 2) עלות שכר מול תפוקת ייצור ורווח ייצור בכל משמרת
+-- 2) Labor cost vs production output and profit per shift
 SELECT
     s.shift_id,
     s.shift_date,
@@ -597,7 +597,7 @@ LEFT JOIN (
 WHERE COALESCE(l.total_labor_cost, 0) <> 0
 ORDER BY s.shift_date, s.shift_id;
 
--- 3) תפוקה לשעת עבודה לפי עובד (Productivity KPI)
+-- 3) Output per work hour per employee (Productivity KPI)
 SELECT
     e.employee_id,
     e.first_name,
@@ -712,7 +712,7 @@ SELECT
     COALESCE(asg_prod.assigned_output, 0) AS assigned_output_this_year
 FROM employees e
 JOIN (
-    -- סה"כ בונוסים השנה לכל עובד
+    -- Total bonuses this year per employee
     SELECT
         employee_id,
         SUM(bonus) AS total_bonus_this_year
@@ -722,7 +722,7 @@ JOIN (
 ) b
     ON b.employee_id = e.employee_id
 LEFT JOIN (
-    -- תרומה כתפקיד מוביל: סה"כ תפוקה של הפקות שהעובד הוביל השנה
+    -- Contribution as leader: total output of productions the employee led this year
     SELECT
         leader_employee_id AS employee_id,
         SUM(quantity_output) AS led_output
@@ -732,7 +732,7 @@ LEFT JOIN (
 ) lead_prod
     ON lead_prod.employee_id = e.employee_id
 LEFT JOIN (
-    -- תרומה דרך שיבוץ: סה"כ תפוקה בהפקות שהעובד שובץ אליהן (אותו shift + station) השנה
+    -- Contribution via assignment: total output of productions the employee was assigned to (same shift + station) this year
     SELECT
         a.employee_id,
         SUM(pr.quantity_output) AS assigned_output
